@@ -2,6 +2,8 @@ import { Request, Response } from 'express';
 import { IResponse } from './bookController';
 import { IUser, User } from '../models/User';
 import bcrypt from 'bcrypt';
+import jwt, { Secret } from 'jsonwebtoken';
+
 
 
 
@@ -43,15 +45,43 @@ export const signup = async (req: Request, res: Response) => {
 
  export const login = async (req: Request, res: Response) => {
 
-    const{email,username, password} = req.body
+    const{email, password} = req.body
 
     try{
 
-        if(!email && !username || !password){
-            return res.status(400).json({success: false, message: "Email or username and password are required", data: null} as IResponse);
+        if(!email || !password){
+            return res.status(400).json({success: false, message: "Email and password are required", data: null} as IResponse);
         }
 
-        return res.status(200).json({success: true, message: "Login successful", data: {email,username,password}} as IResponse);
+       
+        let user:IUser | null;
+
+        user = await User.findOne({email});
+
+        if(!user){
+            return res.status(404).json({success: false, message: "User not found", data: null} as IResponse);
+        }
+
+        let comparePassword = await bcrypt.compare(password, user.password);
+
+        if(!comparePassword){
+            return res.status(401).json({success: false, message: "Invalid email or password", data: null} as IResponse);
+        }
+
+        const payload = {
+            id: user._id,
+            role: user.role
+        }
+        const token = jwt.sign(payload, process.env.JWT_SECRET as Secret,{
+            expiresIn: '1h'
+        });
+
+
+
+        return res.status(200).cookie("token", token, {httpOnly: true,secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        maxAge: 60 * 60 * 1000,   // 1 hour, same as expiresIn
+        }).json({ success: true, message: "Login successful", data: { id: user._id, email: user.email, role: user.role } } as IResponse);
     }
     catch (error: any){
         return res.status(500).json({success: false, message: error.message, data: null} as IResponse);
