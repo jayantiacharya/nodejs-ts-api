@@ -8,6 +8,7 @@ interface IUser {
   password: string;
   booksAdded: string[];
   role: string;
+  _id?: string;
 }
 
 const userSchema = new Schema<IUser>({
