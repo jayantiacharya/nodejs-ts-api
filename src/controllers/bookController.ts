@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import {Book} from '../models/Book';
+import { ROLES } from '../utils/roles';
 
 
 export interface IResponse{
@@ -10,6 +11,8 @@ export interface IResponse{
 
 
 export const getBooks = async (req: Request, res: Response) => {
+
+    return res.status(200).json({ success: true, message: "Books found", data: {id:req.id,role: req.role} } as IResponse);
     try{
         const books = await Book.find();
         if(!books){
@@ -25,7 +28,11 @@ export const getBooks = async (req: Request, res: Response) => {
 };
 
 export const addBook = async (req: Request, res: Response) => {
-    
+
+    if(![ROLES.creator, ROLES.admin].includes(req.role as string)){
+        return res.status(401).json({ success: false, message: "Forbidden" } as IResponse);
+    }
+
     const {name, author, publishYear, description} = req.body;
 
     console.log("This data we are getting:",name, author, publishYear, description);
@@ -42,6 +49,11 @@ export const addBook = async (req: Request, res: Response) => {
 }
 
 export const updateBook = async (req: Request, res: Response) => {
+
+       if(![ROLES.admin].includes(req.role as string)){
+        return res.status(401).json({ success: false, message: "Forbidden" } as IResponse);
+    }
+
     const { id } = req.params;
     const { name, author, publishYear, description } = req.body;
 
@@ -61,6 +73,10 @@ export const updateBook = async (req: Request, res: Response) => {
 }
 
 export const deleteBook = async (req: Request, res: Response) => {
+    
+    if(![ROLES.creator, ROLES.admin].includes(req.role as string)){
+        return res.status(401).json({ success: false, message: "Forbidden" } as IResponse);
+    }
     const { id } = req.params;
 
     try{

@@ -90,4 +90,14 @@ export const signup = async (req: Request, res: Response) => {
 
  }
 
- 
+ export const logout = async (req: Request, res: Response) => {
+    try{
+        res.clearCookie("token");   
+        return res.status(200).json({ success: true, message: "Logout successful", data: null } as IResponse);
+    }
+
+    catch (error: any){
+        return res.status(500).json({success: false, message: error.message, data: null} as IResponse);
+    }   
+
+ }
