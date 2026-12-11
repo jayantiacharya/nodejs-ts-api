@@ -1,6 +1,11 @@
 # Book Management REST API
  Backend project built with **Node.js, Express, TypeScript and MongoDB**. It exposes REST endpoints to manage a collection of books (CRUD), with user signup and login using JWT cookies, and role-based access control on protected routes.
 
+**Live API:** https://nodejs-ts-api.onrender.com
+**Interactive docs (Swagger):** https://nodejs-ts-api.onrender.com/api-docs
+
+> Hosted on Render's free plan, so the first request after a quiet period can take up to 50 seconds while the server wakes up.
+
 ## Tech Stack
 
 - **Node.js** and **Express**: server and routing
@@ -10,6 +15,8 @@
 - **jsonwebtoken (JWT)** and **cookie-parser**: authentication with HttpOnly cookies
 - **dotenv**: environment variable management
 - **CORS**: cross-origin request handling
+- **Swagger UI** (`swagger-ui-express`): interactive API documentation
+- **Render**: hosting
 - **Postman**: API testing
 
 ## Features
@@ -24,32 +31,36 @@
 - [x] Login with JWT stored in an HttpOnly cookie
 - [x] Authentication middleware (verifies the token from the cookie)
 - [x] Role-based access control (`admin` / `creator` / `visitor`)
-- [x]  Get all books
-- [x]  Update a book
-- [x]  Input validation and safer signup (role not chosen by the client)
-- [ ] Deployment
+- [x] Get all books
+- [x] Update a book
+- [x] Safer signup (admin role cannot be chosen, duplicate email/username check, no password hash in responses)
+- [x] Swagger API documentation
+- [x] Deployed on Render
+- [ ] Request validation (e.g. with zod)
+- [ ] Automated tests
 
 ## API Endpoints
 
+Base URL (live): `https://nodejs-ts-api.onrender.com/api`
 Base URL (local): `http://localhost:5000/api`
+
+Try every endpoint in the browser at [`/api-docs`](https://nodejs-ts-api.onrender.com/api-docs).
 
 ### Books (`/api/book`)
 
 | Method | Endpoint | Description | Access |
 |--------|----------|-------------|--------|
-| `GET` | `/get-books` | Get all books | _in progress_ |
-| `POST` | `/add-book` | Add a new book | _set per your routes_ |
-| `PUT` | `/update-book/:id` | Update a book by id | _in progress_ |
-| `DELETE` | `/delete-book/:id` | Delete a book by id | _set per your routes_ |
+| `GET` | `/get-books` | Get all books | All roles |
+| `POST` | `/add-book` | Add a new book | `creator`, `admin` |
+| `PUT` | `/update-book/:id` | Update a book by id | `admin` |
+| `DELETE` | `/delete-book/:id` | Delete a book by id | `creator`, `admin` |
 
-### Auth (`/api/<auth-prefix>`)
+### Auth (`/api/auth`)
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | `POST` | `/signup` | Create a user (password is hashed before saving) |
 | `POST` | `/login` | Log in, sets a `token` cookie (valid for 1 hour) |
-
-> Replace `<auth-prefix>` with the path your auth router is mounted on in `routes/index.ts`, and fill the **Access** column with the roles each book route allows.
 
 ### Example: add a book
 
@@ -83,7 +94,7 @@ Base URL (local): `http://localhost:5000/api`
 
 ### Example: login
 
-**Request** `POST /api/<auth-prefix>/login`
+**Request** `POST /api/auth/login`
 
 ```json
 {
@@ -148,6 +159,9 @@ nodejs-ts-api/
 │   │   ├── db.ts               # MongoDB connection
 │   │   ├── middlewares.ts      # authentication middleware
 │   │   └── roles.ts            # roles and role checks
+│   ├── types/
+│   │   └── express.d.ts        # adds id and role to Express Request
+│   ├── swagger.ts              # OpenAPI description for /api-docs
 │   └── index.ts                # app entry point, middleware, server start
 ├── .env                        # environment variables (not committed)
 ├── .gitignore
@@ -181,6 +195,7 @@ PORT=5000
 HOST_URL=http://localhost:5173
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=a_long_random_secret_string
+NODE_ENV=development
 ```
 
 Never commit `.env`. It is listed in `.gitignore`.
@@ -206,6 +221,8 @@ The server starts on `http://localhost:5000`.
 - Hashing passwords with bcrypt and never returning them in responses
 - Authenticating with JWT stored in HttpOnly cookies
 - Writing custom middleware for authentication and role-based authorization (401 vs 403)
+- Documenting an API with Swagger / OpenAPI
+- Deploying a Node.js API to Render with MongoDB Atlas and environment variables
 - Testing APIs with Postman
 - Using Git and GitHub with feature branches and pull requests
 
