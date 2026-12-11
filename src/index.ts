@@ -4,6 +4,8 @@ import cors from "cors"
 import { connectDb } from "./utils/db"
 import bookRouter from "./routes/bookRoute"
 import routes from "./routes"
+import swaggerUi from "swagger-ui-express"
+import { swaggerSpec } from "./swagger"
 
 const app:Express = express()
 config()
@@ -19,6 +21,8 @@ app.use(cors({
     
 }))
 app.use(express.json())
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec))
 
 // app.use("/api",bookRouter)
 app.use("/api", routes)
